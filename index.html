@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Car Wash POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --warning-gradient: linear-gradient(135deg, #f97794 0%, #623aa2 100%);
+            
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-dark: #f8fafc;
+            --text-light: #94a3b8;
+            --border-color: #334155;
+            --muted-bg: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-color);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            color: var(--text-dark);
+        }
+
+        /* --- Layout --- */
+        .main-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .left-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            gap: 24px;
+            overflow-y: auto;
+        }
+
+        .right-panel {
+            width: 420px;
+            min-width: 350px;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid var(--border-color);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Input Card --- */
+        .card-panel {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        input::placeholder {
+            color: var(--text-light);
+            opacity: 0.7;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: transparent;
+            background: rgba(15, 23, 42, 0.8);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-action {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            padding: 16px 28px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-action:hover::before {
+            left: 100%;
+        }
+
+        /* --- Tabs --- */
+        .tabs-wrapper {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 0;
+            z-index: 1;
+            padding-left: 4px;
+        }
+
+        .tab-btn {
+            padding: 16px 24px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            font-weight: 700;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: var(--primary-gradient);
+            color: #cbd5e1;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* --- Service Area --- */
+        .services-container {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            overflow-y: auto;
+            position: relative;
+            z-index: 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-content {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 24px;
+        }
+
+        .tab-content.active { display: grid; }
+
+        .service-card {
+            background: linear-gradient(145deg, #1e293b, #334155);
+            color: var(--text-dark);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            text-align: left;
+            cursor: pointer;
+            min-height: 140px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        /* Tab-specific service card gradients */
+        #fast-moving .service-card { background: linear-gradient(145deg, #667eea, #764ba2); }
+        #fast-moving .service-card:nth-child(2) { background: linear-gradient(145deg, #f093fb, #f5576c); }
+        #fast-moving .service-card:nth-child(3) { background: linear-gradient(145deg, #4facfe, #00f2fe); }
+        #fast-moving .service-card:nth-child(4) { background: linear-gradient(145deg, #43e97b, #38f9d7); }
+        #fast-moving .service-card:nth-child(5) { background: linear-gradient(145deg, #f97794, #623aa2); }
+        #fast-moving .service-card:nth-child(6) { background: linear-gradient(145deg, #667eea, #764ba2); }
+
+        #quick-service .service-card { background: linear-gradient(145deg, #43e97b, #38f9d7); }
+        #quick-service .service-card:nth-child(2) { background: linear-gradient(145deg, #4facfe, #00f2fe); }
+        #quick-service .service-card:nth-child(3) { background: linear-gradient(145deg, #f093fb, #f5576c); }
+
+        #detailed-service .service-card { background: linear-gradient(145deg, #f5576c, #667eea); }
+        #detailed-service .service-card:nth-child(2) { background: linear-gradient(145deg, #f97794, #623aa2); }
+
+        .service-card { color: white; border: none; }
+        .service-price { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+        .service-name {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            line-height: 1.3;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .service-price {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- Invoice Panel --- */
+        .invoice-header {
+            padding: 32px 24px;
+            text-align: center;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .invoice-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            right: 20%;
+            height: 2px;
+            background: var(--primary-gradient);
+        }
+
+        .company-name { 
+            font-size: 1.8rem; 
+            font-weight: 800; 
+            color: var(--text-dark); 
+            margin: 0; 
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+        .invoice-meta { 
+            font-size: 0.85rem; 
+            color: var(--text-light); 
+            margin-top: 8px; 
+            line-height: 1.4;
+        }
+
+        /* The Invoice Table */
+        .invoice-body {
+            flex: 1;
+            padding: 0;
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.3);
+        }
+
+        .table-header {
+            display: flex;
+            padding: 16px 24px;
+            background: rgba(30, 41, 59, 0.6);
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-light);
+            border-bottom: 2px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .col-item { flex: 2; }
+        .col-qty { flex: 0.5; text-align: center; }
+        .col-price { flex: 1; text-align: right; }
+
+        .invoice-row {
+            display: flex;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 1rem;
+            color: var(--text-dark);
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .invoice-row:nth-child(odd) { background: rgba(30, 41, 59, 0.6); }
+        .invoice-row:last-child { border-bottom: none; }
+
+        /* --- Footer & Totals --- */
+        .invoice-footer {
+            padding: 28px;
+            background: var(--card-bg);
+            box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.2);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .summary-line.total {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #f8fafc;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 2px solid var(--border-color);
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.15), transparent);
+            padding: 16px;
+            border-radius: 14px;
+        }
+
+        .pay-buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        .pay-btn {
+            padding: 20px 0;
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .pay-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .pay-btn:hover::before {
+            left: 100%;
+        }
+
+        .pay-btn:active { 
+            transform: scale(0.95); 
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .pay-btn span { 
+            font-size: 0.75rem; 
+            font-weight: 600; 
+            opacity: 0.9; 
+            letter-spacing: 1px;
+        }
+
+        .btn-cash { 
+            background: var(--warning-gradient); 
+        }
+        .btn-card { 
+            background: var(--success-gradient); 
+        }
+        .btn-offer { 
+            background: var(--accent-gradient); 
+        }
+
+        /* Virtual keyboard */
+        .vk-overlay {
+            position: fixed;
+            left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -12px 30px rgba(0,0,0,0.4);
+            padding: 16px;
+            display: none;
+            z-index: 60;
+        }
+        .vk-overlay.active { display: block; }
+        .vk-rows {
+            display: grid;
+            gap: 10px;
+        }
+        .vk-row {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .vk-key {
+            padding: 24px 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #f8fafc;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+            cursor: pointer;
+        }
+        .vk-key.wide {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            padding: 24px 0;
+        }
+        .vk-key.accent {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+        .vk-actions {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .vk-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-container { flex-direction: column; overflow-y: auto; }
+            .right-panel { width: 100%; border-left: none; }
+            .left-panel { min-height: 60vh; }
+            .card-panel, .services-container { border-radius: 16px; padding: 20px; }
+        }
+
+        /* Home button specific styling */
+        .home-btn {
+            background: var(--secondary-gradient) !important;
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4) !important;
+        }
+
+        .home-btn:hover {
+            box-shadow: 0 12px 30px rgba(245, 87, 108, 0.6) !important;
+        }
+
+        /* Customer modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 16px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-card {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            border-radius: 20px;
+            width: min(1120px, 100%);
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 24px 50px rgba(0,0,0,0.45);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+        .modal-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .modal-header h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--text-dark); letter-spacing: 0.5px; }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+        .modal-body { padding: 26px; }
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .customer-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .vehicle-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin-top: 12px;
+        }
+        .modal-grid label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 0.95rem; color: var(--text-dark); letter-spacing: 0.3px; }
+        .modal-grid input, .modal-grid select, .modal-grid textarea {
+            width: 100%;
+            padding: 16px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1.05rem;
+            background: rgba(15,23,42,0.65);
+            color: var(--text-dark);
+        }
+        .modal-grid .radio-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .modal-grid .radio-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: rgba(15,23,42,0.65);
+            color: var(--text-dark);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .modal-grid .radio-pill input {
+            accent-color: #667eea;
+        }
+        .section-heading {
+            margin: 18px 0 10px;
+            font-weight: 800;
+            text-align: center;
+            color: var(--text-dark);
+            text-decoration: underline;
+        }
+        .radio-inline {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: nowrap;
+        }
+        .radio-inline label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            background: rgba(15,23,42,0.65);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.02rem;
+        }
+        .radio-inline input { accent-color: #667eea; }
+        .reg-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+        .reg-table th, .reg-table td {
+            padding: 12px 14px;
+            text-align: left;
+            color: var(--text-dark);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .reg-table th { font-size: 0.9rem; }
+        .reg-table td { color: var(--text-light); }
+        .reg-table th:last-child { text-align: right; }
+        .reg-table th.action-col { transform: translateX(-20px); }
+        .table-actions {
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .reg-table td:last-child {
+            text-align: right;
+        }
+        .table-actions .icon-btn {
+            border: 1px solid var(--border-color);
+            background: rgba(15,23,42,0.65);
+            color: #e2e8f0;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        .table-actions .icon-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+        }
+        .table-actions .icon-btn:hover {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+        }
+        .shift-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .vehicle-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin: 12px 0;
+        }
+        .vehicle-section {
+            margin-top: 10px;
+        }
+        .hidden { display: none; }
+        .add-vehicle-btn {
+            margin-left: auto;
+            display: inline-flex;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary-gradient);
+            color: #f8fafc;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 16px 20px 20px;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    
+    <div class="left-panel">
+        
+        <div class="card-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <div class="header-title">Start Transaction</div>
+                <a href="Test.html" class="btn-action home-btn" style="padding: 12px 20px; font-size: 0.95rem;">Home</a>
+            </div>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Customer Details</label>
+                    <div class="input-wrapper">
+                        <input type="text" placeholder="Search Customer ID/Name...">
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; min-width: 240px;">
+                            <button type="button" id="searchCustomerBtn" class="btn-action" style="padding: 16px 20px; font-size: 0.95rem; height: 54px;">Search</button>
+                            <button type="button" id="openCustomerModal" class="btn-action" style="padding: 16px 20px; font-size: 0.95rem; height: 54px;">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Vehicle Details</label>
+                    <div class="input-wrapper">
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; min-width: 260px;">
+                            <button type="button" id="openTopUpModal" class="btn-action" style="padding: 16px 20px; font-size: 0.95rem; height: 54px;">Top Up</button>
+                            <button type="button" id="openSubmitShiftModal" class="btn-action" style="padding: 16px 20px; font-size: 0.95rem; height: 54px;">Submit Shift</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Customer Name</label>
+                    <input type="text" readonly value="Walk-in Customer" style="background: rgba(15, 23, 42, 0.8); color: #94a3b8;">
+                </div>
+                <div class="input-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" placeholder="050 xxx xxxx">
+                </div>
+            </div>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column;">
+            <div class="tabs-wrapper">
+                <button class="tab-btn active" onclick="openTab('fast-moving', this)">Fast Moving</button>
+                <button class="tab-btn" onclick="openTab('quick-service', this)">Quick Service</button>
+                <button class="tab-btn" onclick="openTab('detailed-service', this)">Detailed Service</button>
+            </div>
+            
+            <div class="services-container">
+                <div id="fast-moving" class="tab-content active">
+                    <div class="service-card" onclick="addToInvoice('Quick Wash', 30)">
+                        <div class="service-name">Quick Wash</div>
+                        <div class="service-price">AED 30.00</div>
+                    </div>
+                    <div class="service-card" onclick="addToInvoice('Body & Vacuum', 45)">
+                        <div class="service-name">Body & Vacuum</div>
+                        <div class="service-price">AED 45.00</div>
+                    </div>
+                    <div class="service-card" onclick="addToInvoice('Full Polish', 120)">
+                        <div class="service-name">Full Polish</div>
+                        <div class="service-price">AED 120.00</div>
+                    </div>
+                    <div class="service-card" onclick="addToInvoice('Engine Clean', 55)">
+                        <div class="service-name">Engine Clean</div>
+                        <div class="service-price">AED 55.00</div>
+                    </div>
+                    <div class="service-card" onclick="addToInvoice('Mat Wash', 15)">
+                        <div class="service-name">Mat Wash</div>
+                        <div class="service-price">AED 15.00</div>
+                    </div>
+                    <div class="service-card" onclick="addToInvoice('Interior Detail', 250)">
+                        <div class="service-name">Interior Detail</div>
+                        <div class="service-price">AED 250.00</div>
+                    </div>
+                </div>
+
+                <div id="quick-service" class="tab-content">
+                    <div class="service-card" onclick="addToInvoice('Quick Wash', 30)">
+                        <div class="service-name">Quick Wash</div>
+                        <div class="service-price">AED 30.00</div>
+                    </div>
+                    <div class="service-card" onclick="addToInvoice('Rinse Only', 20)">
+                        <div class="service-name">Rinse Only</div>
+                        <div class="service-price">AED 20.00</div>
+                    </div>
+                    <div class="service-card" onclick="addToInvoice('Tyre Shine', 10)">
+                        <div class="service-name">Tyre Shine</div>
+                        <div class="service-price">AED 10.00</div>
+                    </div>
+                </div>
+
+                <div id="detailed-service" class="tab-content">
+                    <div class="service-card" onclick="addToInvoice('Ceramic Coating', 1200)">
+                        <div class="service-name">Ceramic Coating</div>
+                        <div class="service-price">AED 1200.00</div>
+                    </div>
+                    <div class="service-card" onclick="addToInvoice('AC Sanitization', 150)">
+                        <div class="service-name">AC Sanitization</div>
+                        <div class="service-price">AED 150.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div class="invoice-header" style="padding-top: 16px;">
+            <div class="invoice-meta" style="display:flex; justify-content:center; padding: 4px 0 8px;">
+                <img src="logo.png" alt="Company Logo" style="max-width: 160px; height: auto; object-fit: contain; margin-top: -10px;">
+            </div>
+            <h2 class="company-name" style="margin-top: 2px;">ABC CARWASH</h2>
+        </div>
+
+        <div class="table-header">
+            <span class="col-item">Description</span>
+            <span class="col-qty">Qty</span>
+            <span class="col-price">Total</span>
+        </div>
+
+        <div class="invoice-body" id="invoice-list">
+            </div>
+
+        <div class="invoice-footer">
+        <div class="invoice-footer">
+            <div class="summary-line">
+                <span>Subtotal</span>
+                <span id="subtotal">AED 0.00</span>
+            </div>
+            <div class="summary-line">
+                <span>VAT (5%)</span>
+                <span id="tax">AED 0.00</span>
+            </div>
+            <div class="summary-line total">
+                <span>Total Payable</span>
+                <span id="total">AED 0.00</span>
+            </div>
+
+            <div class="pay-buttons-grid">
+                <button class="pay-btn btn-cash">
+                    CASH
+                </button>
+                <button class="pay-btn btn-card">
+                    CARD
+                </button>
+                <button class="pay-btn btn-offer">
+                    OFFER
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal-overlay" id="customerModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Add Customer</h3>
+            <button class="modal-close" id="closeCustomerModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="customerModalForm">
+                <div class="modal-grid customer-grid">
+                    <div>
+                        <label>Customer Type</label>
+                        <select>
+                            <option>Select type</option>
+                            <option>Personal</option>
+                            <option>Company</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Name *</label>
+                        <input type="text" placeholder="Enter name" required>
+                    </div>
+                    <div>
+                        <label>Contact Number *</label>
+                        <input type="tel" placeholder="+971 4 000 0000" required>
+                    </div>
+                    <div>
+                        <label>VAT No</label>
+                        <input type="text" placeholder="VAT number">
+                    </div>
+                    <div>
+                        <label>Membership Card</label>
+                        <input type="text" placeholder="Membership card (optional)">
+                    </div>
+                    <div>
+                        <label>Gender</label>
+                        <div class="radio-inline">
+                            <label><input type="radio" name="gender" value="Male"> <span>Male</span></label>
+                            <label><input type="radio" name="gender" value="Female"> <span>Female</span></label>
+                            <label><input type="radio" name="gender" value="Other"> <span>Other</span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vehicle-actions">
+                    <button type="button" class="add-vehicle-btn" id="addVehicleToggle">Add Vehicle</button>
+                </div>
+
+                <div class="section-heading">Registered Vehicles</div>
+                <table class="reg-table">
+                    <thead>
+                        <tr>
+                            <th>Plate No</th>
+                            <th>Emirates</th>
+                            <th>Make</th>
+                            <th>Model</th>
+                            <th>Colour</th>
+                            <th class="action-col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>E 453452</td>
+                            <td>Abu Dhabi</td>
+                            <td>Toyota</td>
+                            <td>Corolla</td>
+                            <td>Black</td>
+                            <td>
+                                <span class="table-actions">
+                                    <button type="button" class="icon-btn" aria-label="Edit">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"></path>
+                                            <path d="M14.06 7.19l2.75-2.75a1 1 0 0 1 1.41 0l1.34 1.34a1 1 0 0 1 0 1.41L16.81 9.94"></path>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="icon-btn" aria-label="Delete">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                                            <path d="M6 7h12"></path>
+                                            <path d="M10 11v6"></path>
+                                            <path d="M14 11v6"></path>
+                                            <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"></path>
+                                            <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="icon-btn" aria-label="Disable">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                                            <circle cx="12" cy="12" r="8"></circle>
+                                            <path d="M8 8l8 8"></path>
+                                        </svg>
+                                    </button>
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="vehicle-section hidden" id="vehicleFormSection">
+                    <div class="modal-grid vehicle-grid">
+                        <div>
+                            <label>Plate No</label>
+                            <input type="text" placeholder="Plate number">
+                        </div>
+                        <div>
+                            <label>Emirates</label>
+                            <select>
+                                <option>Select Emirates</option>
+                                <option>Abu Dhabi</option>
+                                <option>Dubai</option>
+                                <option>Sharjah</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Car Make</label>
+                            <input type="text" placeholder="Nissan">
+                        </div>
+                        <div>
+                            <label>Car Model</label>
+                            <input type="text" placeholder="Select Car Model">
+                        </div>
+                        <div>
+                            <label>Colour</label>
+                            <input type="text" placeholder="Colour">
+                        </div>
+                        <div>
+                            <label>Car Type</label>
+                            <div class="radio-inline">
+                                <label><input type="radio" name="carTypeInline" value="Sedan"> <span>Sedan</span></label>
+                                <label><input type="radio" name="carTypeInline" value="SUV"> <span>SUV</span></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-action" id="cancelCustomerModal" style="background: rgba(148,163,184,0.2); color: #e2e8f0; box-shadow: none; border: 1px solid var(--border-color);">Cancel</button>
+                    <button type="submit" class="btn-action">Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Vehicle Modal (uses Customer module fields as requested) -->
+<div class="modal-overlay" id="vehicleModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Add Vehicle</h3>
+            <button class="modal-close" id="closeVehicleModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="vehicleModalForm">
+                <div class="modal-grid">
+                    <div>
+                        <label>Plate No</label>
+                        <input type="text" placeholder="Plate number">
+                    </div>
+                    <div>
+                        <label>Colour</label>
+                        <input type="text" placeholder="Colour">
+                    </div>
+                    <div>
+                        <label>Car Make</label>
+                        <input type="text" placeholder="Nissan">
+                    </div>
+                    <div>
+                        <label>Car Model</label>
+                        <input type="text" placeholder="Select Car Model">
+                    </div>
+                    <div>
+                        <label>Name</label>
+                        <input type="text" placeholder="Altima">
+                    </div>
+                    <div>
+                        <label>Car Type</label>
+                        <div class="radio-group">
+                            <label class="radio-pill"><input type="radio" name="carType" value="Sedan"> <span>Sedan</span></label>
+                            <label class="radio-pill"><input type="radio" name="carType" value="SUV"> <span>SUV</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-action" id="cancelVehicleModal" style="background: rgba(148,163,184,0.2); color: #e2e8f0; box-shadow: none; border: 1px solid var(--border-color);">Cancel</button>
+                    <button type="submit" class="btn-action">Save Vehicle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Top-up Wallet Modal -->
+<div class="modal-overlay" id="topUpModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Top-up Wallet</h3>
+            <button class="modal-close" id="closeTopUpModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="topUpForm">
+                <div class="modal-grid">
+                    <div>
+                        <label>Customer *</label>
+                        <input type="text" placeholder="Customer name or ID" required>
+                    </div>
+                    <div>
+                        <label>Amount *</label>
+                        <input type="number" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div>
+                        <label>Payment Method</label>
+                        <select>
+                            <option>Cash</option>
+                            <option>Card</option>
+                            <option>Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Reference</label>
+                        <input type="text" placeholder="Receipt / Transaction ID">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-action" id="cancelTopUpModal" style="background: rgba(148,163,184,0.2); color: #e2e8f0; box-shadow: none; border: 1px solid var(--border-color);">Cancel</button>
+                    <button type="submit" class="btn-action">Submit Top-up</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Submit Shift Modal -->
+<div class="modal-overlay" id="submitShiftModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Submit Shift</h3>
+            <button class="modal-close" id="closeSubmitShiftModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="shift-meta">
+                <span id="shiftDateTime">--/--/---- --:--</span>
+                <span id="shiftUserName">User Name</span>
+            </div>
+            <form id="submitShiftForm">
+                <div class="modal-grid">
+                    <div>
+                        <label>Total Cash Collection</label>
+                        <input type="number" step="0.01" placeholder="0.00">
+                    </div>
+                    <div>
+                        <label>Total Card Collection</label>
+                        <input type="number" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-action" id="cancelSubmitShiftModal" style="background: rgba(148,163,184,0.2); color: #e2e8f0; box-shadow: none; border: 1px solid var(--border-color);">Cancel</button>
+                    <button type="submit" class="btn-action">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Virtual Keyboard -->
+<div class="vk-overlay" id="virtualKeyboard">
+    <button class="vk-close" id="vkClose">&times;</button>
+    <div class="vk-rows">
+        <div class="vk-row">
+            <button class="vk-key">1</button><button class="vk-key">2</button><button class="vk-key">3</button><button class="vk-key">4</button><button class="vk-key">5</button><button class="vk-key">6</button><button class="vk-key">7</button><button class="vk-key">8</button><button class="vk-key">9</button><button class="vk-key">0</button>
+        </div>
+        <div class="vk-row">
+            <button class="vk-key">Q</button><button class="vk-key">W</button><button class="vk-key">E</button><button class="vk-key">R</button><button class="vk-key">T</button><button class="vk-key">Y</button><button class="vk-key">U</button><button class="vk-key">I</button><button class="vk-key">O</button><button class="vk-key">P</button>
+        </div>
+        <div class="vk-row">
+            <button class="vk-key">A</button><button class="vk-key">S</button><button class="vk-key">D</button><button class="vk-key">F</button><button class="vk-key">G</button><button class="vk-key">H</button><button class="vk-key">J</button><button class="vk-key">K</button><button class="vk-key accent" data-key="CLEAR">Clear</button><button class="vk-key accent" data-key="BACKSPACE">⌫</button>
+        </div>
+        <div class="vk-row">
+            <button class="vk-key">Z</button><button class="vk-key">X</button><button class="vk-key">C</button><button class="vk-key">V</button><button class="vk-key">B</button><button class="vk-key">N</button><button class="vk-key">M</button><button class="vk-key wide" data-key="SPACE">Space</button><button class="vk-key accent" data-key="CLOSE">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let runningTotal = 0;
+
+    function openTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function addToInvoice(service, price) {
+        const list = document.getElementById('invoice-list');
+        const row = document.createElement('div');
+        row.className = 'invoice-row';
+        row.innerHTML = `
+            <span class="col-item">${service}</span>
+            <span class="col-qty">1</span>
+            <span class="col-price">AED ${price.toFixed(2)}</span>
+        `;
+        list.appendChild(row);
+        
+        // Scroll to bottom
+        list.scrollTop = list.scrollHeight;
+
+        // Calculate Totals
+        runningTotal += price;
+        const tax = runningTotal * 0.05;
+        const grandTotal = runningTotal + tax;
+
+        document.getElementById('subtotal').innerText = 'AED ' + runningTotal.toFixed(2);
+        document.getElementById('tax').innerText = 'AED ' + tax.toFixed(2);
+        document.getElementById('total').innerText = 'AED ' + grandTotal.toFixed(2);
+    }
+
+    // Modal wiring
+    const customerModal = document.getElementById('customerModal');
+    const openCustomerModalBtn = document.getElementById('openCustomerModal');
+    const closeCustomerModalBtn = document.getElementById('closeCustomerModal');
+    const cancelCustomerModalBtn = document.getElementById('cancelCustomerModal');
+    const customerModalForm = document.getElementById('customerModalForm');
+    const vehicleModal = document.getElementById('vehicleModal');
+    const openVehicleModalBtn = document.getElementById('openVehicleModal');
+    const closeVehicleModalBtn = document.getElementById('closeVehicleModal');
+    const cancelVehicleModalBtn = document.getElementById('cancelVehicleModal');
+    const vehicleModalForm = document.getElementById('vehicleModalForm');
+    const vehicleFormSection = document.getElementById('vehicleFormSection');
+    const addVehicleToggle = document.getElementById('addVehicleToggle');
+    const openTopUpModalBtn = document.getElementById('openTopUpModal');
+    const topUpModal = document.getElementById('topUpModal');
+    const closeTopUpModalBtn = document.getElementById('closeTopUpModal');
+    const cancelTopUpModalBtn = document.getElementById('cancelTopUpModal');
+    const topUpForm = document.getElementById('topUpForm');
+    const openSubmitShiftModalBtn = document.getElementById('openSubmitShiftModal');
+    const submitShiftModal = document.getElementById('submitShiftModal');
+    const closeSubmitShiftModalBtn = document.getElementById('closeSubmitShiftModal');
+    const cancelSubmitShiftModalBtn = document.getElementById('cancelSubmitShiftModal');
+    const submitShiftForm = document.getElementById('submitShiftForm');
+    const shiftDateTime = document.getElementById('shiftDateTime');
+    const shiftUserName = document.getElementById('shiftUserName');
+    const vk = document.getElementById('virtualKeyboard');
+    const vkKeys = document.querySelectorAll('.vk-key');
+    const vkClose = document.getElementById('vkClose');
+    let activeInput = null;
+
+    function openCustomerModal() {
+        if (customerModal) customerModal.classList.add('active');
+    }
+    function closeCustomerModal() {
+        if (customerModal) customerModal.classList.remove('active');
+    }
+
+    openCustomerModalBtn?.addEventListener('click', openCustomerModal);
+    closeCustomerModalBtn?.addEventListener('click', closeCustomerModal);
+    cancelCustomerModalBtn?.addEventListener('click', closeCustomerModal);
+    customerModalForm?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        closeCustomerModal();
+    });
+
+    function openVehicleModal() {
+        if (vehicleModal) vehicleModal.classList.add('active');
+    }
+    function closeVehicleModal() {
+        if (vehicleModal) vehicleModal.classList.remove('active');
+    }
+    openVehicleModalBtn?.addEventListener('click', openVehicleModal);
+    closeVehicleModalBtn?.addEventListener('click', closeVehicleModal);
+    cancelVehicleModalBtn?.addEventListener('click', closeVehicleModal);
+    vehicleModalForm?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        closeVehicleModal();
+    });
+
+    function openTopUpModal() {
+        if (topUpModal) topUpModal.classList.add('active');
+    }
+    function closeTopUpModal() {
+        if (topUpModal) topUpModal.classList.remove('active');
+    }
+    openTopUpModalBtn?.addEventListener('click', openTopUpModal);
+    closeTopUpModalBtn?.addEventListener('click', closeTopUpModal);
+    cancelTopUpModalBtn?.addEventListener('click', closeTopUpModal);
+    topUpForm?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        closeTopUpModal();
+    });
+
+    function openSubmitShiftModal() {
+        if (shiftDateTime) shiftDateTime.textContent = new Date().toLocaleString();
+        if (shiftUserName && !shiftUserName.textContent.trim()) shiftUserName.textContent = 'User Name';
+        if (submitShiftModal) submitShiftModal.classList.add('active');
+    }
+    function closeSubmitShiftModal() {
+        if (submitShiftModal) submitShiftModal.classList.remove('active');
+    }
+    openSubmitShiftModalBtn?.addEventListener('click', openSubmitShiftModal);
+    closeSubmitShiftModalBtn?.addEventListener('click', closeSubmitShiftModal);
+    cancelSubmitShiftModalBtn?.addEventListener('click', closeSubmitShiftModal);
+    submitShiftForm?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        closeSubmitShiftModal();
+    });
+
+    // Inline vehicle section toggle inside Add Customer
+    addVehicleToggle?.addEventListener('click', () => {
+        if (vehicleFormSection) {
+            vehicleFormSection.classList.remove('hidden');
+        }
+    });
+
+    // Virtual keyboard behavior
+    function showKeyboard(input) {
+        activeInput = input;
+        if (vk) vk.classList.add('active');
+    }
+    function hideKeyboard() {
+        activeInput = null;
+        if (vk) vk.classList.remove('active');
+    }
+    document.querySelectorAll('input[type="text"], input[type="tel"], input[type="number"], input[type="email"], textarea').forEach(inp => {
+        inp.addEventListener('focus', () => showKeyboard(inp));
+        inp.addEventListener('click', () => showKeyboard(inp));
+    });
+    vk?.addEventListener('click', (e) => {
+        if (e.target === vk) hideKeyboard();
+    });
+    vkClose?.addEventListener('click', hideKeyboard);
+    vkKeys.forEach(key => {
+        key.addEventListener('click', () => {
+            const action = key.getAttribute('data-key');
+            if (action === 'CLOSE') {
+                hideKeyboard();
+                return;
+            }
+            if (!activeInput) return;
+            if (action === 'BACKSPACE') {
+                activeInput.value = activeInput.value.slice(0, -1);
+            } else if (action === 'SPACE') {
+                activeInput.value += ' ';
+            } else if (action === 'CLEAR') {
+                activeInput.value = '';
+            } else {
+                activeInput.value += key.textContent.trim();
+            }
+            activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    });
+</script>
+
+</body>
+</html>
+
